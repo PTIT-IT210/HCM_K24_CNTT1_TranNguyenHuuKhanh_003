@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách Khóa học</title>
+    <style>
+        .search-form {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .search-form input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 300px;
+        }
+        .search-form button, .add-btn {
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        .add-btn {
+            text-decoration: none;
+            display: inline-block;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-edit, .btn-delete {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-edit {
+            background-color: #2196F3;
+            color: white;
+        }
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+        }
+        .thumbnail {
+            max-width: 50px;
+            max-height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div th:if="${message}" class="message" th:text="${message}"></div>
+
+    <div class="search-form">
+        <form action="/courses" method="get" style="display: flex; gap: 10px; align-items: center; flex: 1;">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder=" Search..." />
+            <button type="submit">Search</button>
+        </form>
+        <a href="/courses/new" class="add-btn">Add Course</a>
+    </div>
+
+    <table th:if="${not #lists.isEmpty(courses)}">
+        <thead>
+            <tr>
+                <th style="width: 5%;">STT</th>
+                <th style="width: 25%;">Course Name</th>
+                <th style="width: 20%;">Instructor</th>
+                <th style="width: 10%;">Duration</th>
+                <th style="width: 15%;">Thumbnail</th>
+                <th style="width: 25%;">Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="course, iterStat : ${courses}">
+                <td th:text="${iterStat.index + 1}"></td>
+                <td th:text="${course.courseName}"></td>
+                <td th:text="${course.instructor}"></td>
+                <td th:text="${course.duration}"></td>
+                <td>
+                    <span th:if="${course.thumbnail != null and !course.thumbnail.isEmpty()}">
+                        <img th:src="@{/images/thumbnails/{filename}(filename=${course.thumbnail})}" alt="Thumbnail" class="thumbnail" />
+                    </span>
+                    <span th:if="${course.thumbnail == null or course.thumbnail.isEmpty()}" style="color: #ccc;">Chưa có ảnh</span>
+                </td>
+                <td class="actions">
+                    <a th:href="@{/courses/{id}/edit(id=${course.ID})}">
+                        <button class="btn-edit">Sửa</button>
+                    </a>
+                    <form th:action="@{/courses/{id}/delete(id=${course.ID})}" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa khóa học này? Hành động này không thể hoàn tác.');">
+                        <button type="submit" class="btn-delete">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>
